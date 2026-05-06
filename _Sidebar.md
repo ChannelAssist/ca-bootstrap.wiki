@@ -6,3 +6,6 @@
 ## Reference
 - [[action-journal]]
 - [[commands]]
+- [[rpc-protocol]]
+- [[textual-plan]]
+- [[tui]]

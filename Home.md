@@ -24,6 +24,46 @@ curl -fsSL https://raw.githubusercontent.com/ChannelAssist/ca-bootstrap/main/boo
 
 That's it. The bootstrap script ensures PowerShell 7+ and git are installed (prompting first; uses `winget` on Windows, `brew` on macOS, `apt`/`dnf` on Linux), clones this repository to a cache directory, and launches the interactive onboarding wizard.
 
+### From a clone
+
+If you've cloned this repo (e.g. for development), the daily-driver invocation is the make targets:
+
+```bash
+make setup                          # the wizard (auto-launches TUI if cab-tui is installed)
+make setup-no-tui                   # force the legacy Read-Host CLI
+make tui-install                    # one-time: pip install the optional Textual TUI front-end
+make doctor                         # diagnose (drift = ok, not a make failure)
+make repair ARGS='--all'            # fix everything
+make repair ARGS='--target dotnet-10'  # fix one thing
+make undo ARGS='--force'            # reverse
+make smoke                          # quick end-to-end test
+make test                           # Pester
+make test-all                       # Pester + cab-tui pytest
+make release VERSION=X.Y.Z          # cut a new release
+```
+
+> **Optional TUI** — when [cab-tui](tui.md) (Textual front-end) is installed, `make setup` switches to a rich terminal UI with live progress bars, tab/enter-driven prompts, and a step Tree pane. Pass `-NoTui` (or run `make setup-no-tui`) to keep the legacy Read-Host flow.
+
+Or directly invoke any of the three equivalent entry points:
+
+```bash
+pwsh ./ca-bootstrap.ps1 doctor      # the orchestrator itself
+./bootstrap.sh doctor               # forwards to ca-bootstrap.ps1 from a clone
+./bootstrap.ps1 doctor              # likewise on Windows
+```
+
+> `bootstrap.sh` / `bootstrap.ps1` are the curl-pipe entrypoints. From a clone they auto-detect their sibling `ca-bootstrap.ps1` and forward args, so you never need to remember which is which.
+
+### Recovering from a stale lock
+
+ca-bootstrap holds an exclusive `~/.ca-bootstrap/session.lock` so two parallel `setup` runs can't corrupt the journal. If a previous run crashed, the next run normally auto-detects the stale lock and clears it. If that heuristic fails:
+
+```bash
+./ca-bootstrap.ps1 setup -ForceUnlock     # break the lock and retry
+```
+
+`doctor` doesn't take the lock (read-only).
+
 ### Manual prerequisite install
 
 If you'd rather install PowerShell 7 yourself first:
